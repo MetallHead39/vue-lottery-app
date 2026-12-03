@@ -7,7 +7,7 @@
       About author
     </RouterLink>
     <RouterLink
-      v-if="sessionStore.isAuthenticated"
+      v-if="isAuthenticated"
       to="/users"
       class="nav-link px-3 py-2"
       active-class="router-link-active"
@@ -15,23 +15,34 @@
       Users
     </RouterLink>
 
-    <div class="nav-auth-actions ms-3 ps-3 border-start d-flex align-items-center gap-2">
-      <template v-if="sessionStore.isAuthenticated">
-        <span class="text-muted small me-1 d-none d-md-inline fw-semibold">
-          @{{ sessionStore.user?.username || 'user' }}
+    <div class="nav-auth-actions ms-2 ps-3 border-start d-flex align-items-center gap-2">
+      <AppButton
+        :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
+        severity="secondary"
+        variant="outlined"
+        size="small"
+        :title="isDark ? 'Світла тема' : 'Темна тема'"
+        @click="toggleTheme"
+      />
+
+      <template v-if="isAuthenticated">
+        <span class="text-muted small mx-1 d-none d-md-inline fw-semibold">
+          @{{ user?.username || 'user' }}
         </span>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-danger px-3 py-1"
+        <AppButton
+          label="Logout"
+          severity="danger"
+          variant="outlined"
+          size="small"
           @click="handleLogout"
-        >
-          Logout
-        </button>
+        />
       </template>
       <template v-else>
-        <RouterLink to="/login" class="btn btn-sm btn-primary px-3 py-1">
-          Login
-        </RouterLink>
+        <AppButton
+          label="Login"
+          size="small"
+          @click="router.push('/login')"
+        />
       </template>
     </div>
   </nav>
@@ -39,10 +50,18 @@
 
 <script setup lang="ts">
 import { RouterLink, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { useSessionStore } from '@/entities/session'
+import { useThemeStore } from '@/features/theme-switcher'
+import { AppButton } from '@/shared/ui'
 
 const router = useRouter()
 const sessionStore = useSessionStore()
+const themeStore = useThemeStore()
+
+const { isAuthenticated, user } = storeToRefs(sessionStore)
+const { isDark } = storeToRefs(themeStore)
+const { toggleTheme } = themeStore
 
 function handleLogout() {
   sessionStore.logout()

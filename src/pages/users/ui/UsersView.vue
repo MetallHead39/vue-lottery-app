@@ -5,7 +5,10 @@
       <div class="card p-3 shadow-sm">
         <div class="card-body">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap p-2 border rounded bg-white" style="min-height: 44px;">
+            <div
+              class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap p-2 border rounded"
+              style="min-height: 44px;"
+            >
               <span v-if="winners.length === 0" class="text-muted small">
                 Переможців ще не обрано (макс. 3)
               </span>
@@ -26,22 +29,18 @@
             </div>
 
             <div class="d-flex gap-2">
-              <button
-                type="button"
-                class="btn btn-primary"
+              <AppButton
+                label="🎲 New winner"
                 :disabled="isNewWinnerDisabled"
                 @click="pickNewWinner"
-              >
-                🎲 New winner
-              </button>
-              <button
+              />
+              <AppButton
                 v-if="winners.length > 0"
-                type="button"
-                class="btn btn-outline-secondary"
+                label="Скинути"
+                severity="secondary"
+                variant="outlined"
                 @click="resetWinners"
-              >
-                Скинути
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -55,191 +54,122 @@
           <div>
             <h3 class="fw-bold mb-1">Користувачі</h3>
             <p class="text-muted small mb-0">
-              Всього знайдено: {{ usersStore.total }} користувачів
+              Всього знайдено: {{ total }} користувачів
             </p>
           </div>
           <div>
-            <button
-              type="button"
-              class="btn btn-success"
+            <AppButton
+              label="Додати користувача"
+              icon="pi pi-plus"
+              severity="success"
               @click="isCreateModalOpen = true"
-            >
-              + Додати користувача
-            </button>
+            />
           </div>
         </div>
 
         <!-- Search Bar with debounced sync to route -->
         <div class="row mb-4">
-          <div class="col-md-6 col-lg-5">
-            <div class="input-group">
-              <span class="input-group-text bg-white border-end-0">🔍</span>
-              <input
+          <div class="col-md-6 col-lg-5 d-flex gap-2 align-items-end">
+            <div class="flex-grow-1">
+              <AppInput
                 v-model="searchInput"
                 type="search"
-                class="form-control border-start-0"
                 placeholder="Пошук користувачів (ім'я, email, username)..."
                 @keyup.enter="handleSearchSubmit"
               />
-              <button
-                v-if="searchInput"
-                type="button"
-                class="btn btn-outline-secondary"
-                @click="clearSearch"
-              >
-                ✕
-              </button>
             </div>
+            <AppButton
+              v-if="searchInput"
+              icon="pi pi-times"
+              severity="secondary"
+              variant="outlined"
+              title="Очистити пошук"
+              @click="clearSearch"
+            />
           </div>
         </div>
 
         <!-- Error Message -->
-        <div v-if="usersStore.error" class="alert alert-danger" role="alert">
-          {{ usersStore.error }}
+        <div v-if="error" class="alert alert-danger" role="alert">
+          {{ error }}
         </div>
 
-        <!-- Loading spinner -->
-        <div v-if="usersStore.isLoading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Завантаження...</span>
-          </div>
-          <p class="mt-2 text-muted small">Завантаження користувачів...</p>
-        </div>
-
-        <!-- Users Table -->
-        <div v-else-if="usersStore.users.length > 0" class="table-responsive">
-          <table class="table table-hover align-middle border">
-            <thead class="table-light">
-              <tr>
-                <th scope="col" style="width: 60px;">ID</th>
-                <th scope="col">Користувач</th>
-                <th scope="col">Email</th>
-                <th scope="col">Телефон</th>
-                <th scope="col">Вік</th>
-                <th scope="col">Стать</th>
-                <th scope="col" class="text-end" style="width: 220px;">Дії</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="user in usersStore.users" :key="user.id">
-                <td class="fw-bold text-muted">{{ user.id }}</td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <img
-                      :src="user.image || 'https://dummyjson.com/icon/user/32'"
-                      :alt="user.username"
-                      class="rounded-circle border"
-                      style="width: 34px; height: 34px; object-fit: cover;"
-                    />
-                    <div>
-                      <div class="fw-bold">{{ user.firstName }} {{ user.lastName }}</div>
-                      <div class="text-muted small">@{{ user.username }}</div>
-                    </div>
-                  </div>
-                </td>
-                <td class="text-break">{{ user.email }}</td>
-                <td>{{ user.phone || '—' }}</td>
-                <td>{{ user.age }}</td>
-                <td>
-                  <span
-                    class="badge"
-                    :class="user.gender === 'female' ? 'bg-info' : 'bg-primary'"
-                  >
-                    {{ user.gender }}
-                  </span>
-                </td>
-                <td class="text-end">
-                  <div class="btn-group btn-group-sm">
-                    <RouterLink
-                      :to="`/users/${user.id}`"
-                      class="btn btn-outline-primary"
-                      title="Переглянути профіль"
-                    >
-                      Перегляд
-                    </RouterLink>
-                    <RouterLink
-                      :to="`/users/${user.id}/edit`"
-                      class="btn btn-outline-secondary"
-                      title="Редагувати"
-                    >
-                      Редагувати
-                    </RouterLink>
-                    <button
-                      type="button"
-                      class="btn btn-outline-danger"
-                      title="Видалити"
-                      @click="confirmDeleteUser(user)"
-                    >
-                      Видалити
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Empty state -->
-        <div v-else class="text-center py-5 text-muted">
-          <p class="fs-5 mb-2">Користувачів не знайдено</p>
-          <p class="small">Спробуйте змінити пошуковий запит або створіть нового користувача</p>
-        </div>
-
-        <!-- Pagination Controls -->
-        <div
-          v-if="totalPages > 1"
-          class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top"
+        <!-- Users Table Wrapper -->
+        <AppTable
+          :items="users"
+          :columns="tableColumns"
+          :loading="isLoading"
+          empty-message="Користувачів не знайдено. Спробуйте змінити пошуковий запит."
+          paginator
+          :total-records="total"
+          :rows="pageSize"
+          :first="(currentPage - 1) * pageSize"
+          show-actions
+          @page="onTablePageChange"
         >
-          <div class="text-muted small">
-            Сторінка {{ currentPage }} з {{ totalPages }} (показано {{ usersStore.users.length }} із {{ usersStore.total }})
-          </div>
-          <nav aria-label="Пагінація користувачів">
-            <ul class="pagination pagination-sm mb-0">
-              <li class="page-item" :class="{ disabled: currentPage <= 1 }">
-                <button
-                  type="button"
-                  class="page-link"
-                  @click="goToPage(currentPage - 1)"
-                >
-                  « Попередня
-                </button>
-              </li>
+          <template #cell-user="{ data }">
+            <div class="d-flex align-items-center gap-2">
+              <img
+                :src="data.image || 'https://dummyjson.com/icon/user/32'"
+                :alt="data.username"
+                class="rounded-circle border"
+                style="width: 34px; height: 34px; object-fit: cover;"
+              />
+              <div>
+                <div class="fw-bold">{{ data.firstName }} {{ data.lastName }}</div>
+                <div class="text-muted small">@{{ data.username }}</div>
+              </div>
+            </div>
+          </template>
 
-              <li
-                v-for="p in visiblePages"
-                :key="p"
-                class="page-item"
-                :class="{ active: p === currentPage }"
-              >
-                <button
-                  type="button"
-                  class="page-link"
-                  @click="goToPage(p)"
-                >
-                  {{ p }}
-                </button>
-              </li>
+          <template #cell-phone="{ data }">
+            {{ data.phone || '—' }}
+          </template>
 
-              <li class="page-item" :class="{ disabled: currentPage >= totalPages }">
-                <button
-                  type="button"
-                  class="page-link"
-                  @click="goToPage(currentPage + 1)"
-                >
-                  Наступна »
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
+          <template #cell-gender="{ data }">
+            <span
+              class="badge"
+              :class="data.gender === 'female' ? 'bg-info' : 'bg-primary'"
+            >
+              {{ data.gender }}
+            </span>
+          </template>
+
+          <template #actions="{ data }">
+            <div class="d-inline-flex gap-1 justify-content-end">
+              <AppButton
+                label="Перегляд"
+                size="small"
+                variant="outlined"
+                title="Переглянути профіль"
+                @click="router.push(`/users/${data.id}`)"
+              />
+              <AppButton
+                label="Редагувати"
+                size="small"
+                severity="secondary"
+                variant="outlined"
+                title="Редагувати"
+                @click="router.push(`/users/${data.id}/edit`)"
+              />
+              <AppButton
+                label="Видалити"
+                size="small"
+                severity="danger"
+                variant="outlined"
+                title="Видалити"
+                @click="confirmDeleteUser(data)"
+              />
+            </div>
+          </template>
+        </AppTable>
       </div>
     </div>
 
     <!-- Create User Modal -->
-    <BaseModal
-      :show="isCreateModalOpen"
-      title="Створення нового користувача"
-      @close="isCreateModalOpen = false"
+    <AppModal
+      v-model:visible="isCreateModalOpen"
+      header="Створення нового користувача"
     >
       <form id="createUserForm" @submit="onCreateSubmit">
         <div v-if="createError" class="alert alert-danger py-2 px-3 small mb-3">
@@ -248,93 +178,80 @@
 
         <div class="row g-2">
           <div class="col-md-6">
-            <label for="createFirstName" class="form-label fw-bold small">Ім'я *</label>
-            <input
+            <AppInput
               id="createFirstName"
               v-model="createFirstName"
               v-bind="createFirstNameAttrs"
-              type="text"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.firstName }"
+              label="Ім'я"
+              size="small"
+              :error-message="createErrors.firstName"
+              required
             />
-            <div v-if="createErrors.firstName" class="invalid-feedback">
-              {{ createErrors.firstName }}
-            </div>
           </div>
 
           <div class="col-md-6">
-            <label for="createLastName" class="form-label fw-bold small">Прізвище *</label>
-            <input
+            <AppInput
               id="createLastName"
               v-model="createLastName"
               v-bind="createLastNameAttrs"
-              type="text"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.lastName }"
+              label="Прізвище"
+              size="small"
+              :error-message="createErrors.lastName"
+              required
             />
-            <div v-if="createErrors.lastName" class="invalid-feedback">
-              {{ createErrors.lastName }}
-            </div>
           </div>
 
           <div class="col-md-6">
-            <label for="createEmail" class="form-label fw-bold small">Email *</label>
-            <input
+            <AppInput
               id="createEmail"
               v-model="createEmail"
               v-bind="createEmailAttrs"
               type="email"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.email }"
+              label="Email"
+              size="small"
+              :error-message="createErrors.email"
+              required
             />
-            <div v-if="createErrors.email" class="invalid-feedback">
-              {{ createErrors.email }}
-            </div>
           </div>
 
           <div class="col-md-6">
-            <label for="createUsername" class="form-label fw-bold small">Username *</label>
-            <input
+            <AppInput
               id="createUsername"
               v-model="createUsername"
               v-bind="createUsernameAttrs"
-              type="text"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.username }"
+              label="Username"
+              size="small"
+              :error-message="createErrors.username"
+              required
             />
-            <div v-if="createErrors.username" class="invalid-feedback">
-              {{ createErrors.username }}
-            </div>
           </div>
 
           <div class="col-md-6">
-            <label for="createPassword" class="form-label fw-bold small">Пароль *</label>
-            <input
+            <AppInput
               id="createPassword"
               v-model="createPassword"
               v-bind="createPasswordAttrs"
               type="password"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.password }"
+              label="Пароль"
+              size="small"
+              :error-message="createErrors.password"
+              required
             />
-            <div v-if="createErrors.password" class="invalid-feedback">
-              {{ createErrors.password }}
-            </div>
           </div>
 
           <div class="col-md-3">
-            <label for="createAge" class="form-label fw-bold small">Вік *</label>
-            <input
+            <AppInput
               id="createAge"
-              v-model.number="createAge"
+              v-model="createAge"
               v-bind="createAgeAttrs"
               type="number"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.age }"
+              label="Вік"
+              size="small"
+              :min="1"
+              :max="120"
+              :error-message="createErrors.age"
+              required
             />
-            <div v-if="createErrors.age" class="invalid-feedback">
-              {{ createErrors.age }}
-            </div>
           </div>
 
           <div class="col-md-3">
@@ -356,98 +273,73 @@
           </div>
 
           <div class="col-12">
-            <label for="createPhone" class="form-label fw-bold small">Телефон *</label>
-            <input
+            <AppInput
               id="createPhone"
               v-model="createPhone"
               v-bind="createPhoneAttrs"
               type="tel"
-              class="form-control form-control-sm"
-              :class="{ 'is-invalid': createErrors.phone }"
+              label="Телефон"
+              size="small"
+              :error-message="createErrors.phone"
+              required
             />
-            <div v-if="createErrors.phone" class="invalid-feedback">
-              {{ createErrors.phone }}
-            </div>
           </div>
         </div>
       </form>
 
       <template #footer>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
+        <AppButton
+          label="Скасувати"
+          severity="secondary"
+          variant="outlined"
+          size="small"
           @click="isCreateModalOpen = false"
-        >
-          Скасувати
-        </button>
-        <button
+        />
+        <AppButton
           type="submit"
           form="createUserForm"
-          class="btn btn-sm btn-primary"
-          :disabled="isCreateSubmitting"
-        >
-          <span
-            v-if="isCreateSubmitting"
-            class="spinner-border spinner-border-sm me-1"
-            role="status"
-            aria-hidden="true"
-          ></span>
-          {{ isCreateSubmitting ? 'Створення...' : 'Створити' }}
-        </button>
+          :label="isCreateSubmitting ? 'Створення...' : 'Створити'"
+          size="small"
+          :loading="isCreateSubmitting"
+        />
       </template>
-    </BaseModal>
-
-    <!-- Delete Confirmation Modal -->
-    <BaseModal
-      :show="isDeleteModalOpen"
-      title="Підтвердження видалення"
-      @close="isDeleteModalOpen = false"
-    >
-      <p class="mb-0">
-        Ви впевнені, що бажаєте видалити користувача
-        <strong>{{ userToDelete?.firstName }} {{ userToDelete?.lastName }} (#{{ userToDelete?.id }})</strong>?
-      </p>
-
-      <template #footer>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          @click="isDeleteModalOpen = false"
-        >
-          Скасувати
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-danger"
-          :disabled="isDeleting"
-          @click="executeDeleteUser"
-        >
-          <span
-            v-if="isDeleting"
-            class="spinner-border spinner-border-sm me-1"
-            role="status"
-            aria-hidden="true"
-          ></span>
-          {{ isDeleting ? 'Видалення...' : 'Видалити' }}
-        </button>
-      </template>
-    </BaseModal>
+    </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import type { User, CreateUserDto } from '@/entities/user'
-import { useUsersStore } from '@/entities/user'
-import { BaseModal } from '@/shared/ui'
+import { useConfirm } from 'primevue/useconfirm'
+import { useToast } from 'primevue/usetoast'
+import { useUsersStore, type User, type CreateUserDto } from '@/entities/user'
+import {
+  AppButton,
+  AppInput,
+  AppModal,
+  AppTable,
+  type AppTableColumn,
+} from '@/shared/ui'
 
 const route = useRoute()
 const router = useRouter()
+const confirm = useConfirm()
+const toast = useToast()
 const usersStore = useUsersStore()
+const { users, total, isLoading, error } = storeToRefs(usersStore)
+
+const tableColumns: AppTableColumn[] = [
+  { field: 'id', header: 'ID', style: 'width: 60px;' },
+  { field: 'user', header: 'Користувач' },
+  { field: 'email', header: 'Email' },
+  { field: 'phone', header: 'Телефон' },
+  { field: 'age', header: 'Вік' },
+  { field: 'gender', header: 'Стать' },
+]
 
 // Query params & pagination
 const pageSize = 10
@@ -460,24 +352,6 @@ const currentPage = computed(() => {
 
 const currentQ = computed(() => {
   return typeof route.query.q === 'string' ? route.query.q : ''
-})
-
-const totalPages = computed(() => {
-  return Math.ceil(usersStore.total / pageSize) || 1
-})
-
-const visiblePages = computed(() => {
-  const current = currentPage.value
-  const total = totalPages.value
-  const pages: number[] = []
-
-  const start = Math.max(1, current - 2)
-  const end = Math.min(total, current + 2)
-
-  for (let i = start; i <= end; i++) {
-    pages.push(i)
-  }
-  return pages
 })
 
 // --- Winners feature ---
@@ -507,13 +381,13 @@ watch(
 
 const isNewWinnerDisabled = computed(() => {
   const winnerIds = new Set(winners.value.map((w) => w.id))
-  const available = usersStore.users.filter((u) => !winnerIds.has(u.id))
+  const available = users.value.filter((u) => !winnerIds.has(u.id))
   return winners.value.length >= 3 || available.length === 0
 })
 
 function pickNewWinner() {
   const winnerIds = new Set(winners.value.map((w) => w.id))
-  const available = usersStore.users.filter((u) => !winnerIds.has(u.id))
+  const available = users.value.filter((u) => !winnerIds.has(u.id))
   if (available.length === 0 || winners.value.length >= 3) return
 
   const randomIndex = Math.floor(Math.random() * available.length)
@@ -553,9 +427,10 @@ function updateRouteQuery(newPage: number, newQ?: string) {
   router.push({ path: '/users', query })
 }
 
-function goToPage(page: number) {
-  if (page < 1 || page > totalPages.value || page === currentPage.value) return
-  updateRouteQuery(page)
+function onTablePageChange(event: { page: number }) {
+  if (event.page !== currentPage.value) {
+    updateRouteQuery(event.page)
+  }
 }
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -651,7 +526,13 @@ const onCreateSubmit = handleCreateSubmit(async (values) => {
       gender: values.gender,
       phone: values.phone,
     }
-    await usersStore.createUser(payload)
+    const created = await usersStore.createUser(payload)
+    toast.add({
+      severity: 'success',
+      summary: 'Користувача створено',
+      detail: `${created.firstName} ${created.lastName} додано до списку`,
+      life: 3000,
+    })
     isCreateModalOpen.value = false
     resetCreateForm()
   } catch (err: unknown) {
@@ -659,29 +540,41 @@ const onCreateSubmit = handleCreateSubmit(async (values) => {
   }
 })
 
-// --- Delete User Confirmation ---
-const isDeleteModalOpen = ref(false)
-const userToDelete = ref<User | null>(null)
-const isDeleting = ref(false)
-
+// --- Delete User Confirmation (AppConfirmDialog) ---
 function confirmDeleteUser(user: User) {
-  userToDelete.value = user
-  isDeleteModalOpen.value = true
-}
-
-async function executeDeleteUser() {
-  if (!userToDelete.value) return
-  isDeleting.value = true
-  try {
-    await usersStore.deleteUser(userToDelete.value.id)
-    removeWinner(userToDelete.value.id)
-    isDeleteModalOpen.value = false
-    userToDelete.value = null
-  } catch (err: unknown) {
-    alert(err instanceof Error ? err.message : 'Не вдалося видалити')
-  } finally {
-    isDeleting.value = false
-  }
+  confirm.require({
+    message: `Ви впевнені, що бажаєте видалити користувача ${user.firstName} ${user.lastName} (#${user.id})?`,
+    header: 'Підтвердження видалення',
+    icon: 'pi pi-exclamation-triangle',
+    rejectProps: {
+      label: 'Скасувати',
+      severity: 'secondary',
+      outlined: true,
+    },
+    acceptProps: {
+      label: 'Видалити',
+      severity: 'danger',
+    },
+    accept: async () => {
+      try {
+        await usersStore.deleteUser(user.id)
+        removeWinner(user.id)
+        toast.add({
+          severity: 'success',
+          summary: 'Користувача видалено',
+          detail: `${user.firstName} ${user.lastName} успішно видалений`,
+          life: 3000,
+        })
+      } catch (err: unknown) {
+        toast.add({
+          severity: 'error',
+          summary: 'Помилка видалення',
+          detail: err instanceof Error ? err.message : 'Не вдалося видалити користувача',
+          life: 4000,
+        })
+      }
+    },
+  })
 }
 </script>
 

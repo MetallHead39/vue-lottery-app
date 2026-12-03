@@ -1,9 +1,13 @@
 <template>
   <div class="user-detail-view">
     <div class="mb-3">
-      <RouterLink to="/users" class="btn btn-outline-secondary btn-sm">
-        ← Повернутися до списку
-      </RouterLink>
+      <AppButton
+        label="← Повернутися до списку"
+        severity="secondary"
+        variant="outlined"
+        size="small"
+        @click="router.push('/users')"
+      />
     </div>
 
     <div v-if="isLoading" class="text-center py-5">
@@ -13,8 +17,8 @@
       <p class="mt-2 text-muted">Завантаження профілю користувача...</p>
     </div>
 
-    <div v-else-if="errorMessage" class="alert alert-danger" role="alert">
-      {{ errorMessage }}
+    <div v-else-if="error" class="alert alert-danger" role="alert">
+      {{ error }}
     </div>
 
     <div v-else-if="user" class="row g-4">
@@ -59,27 +63,25 @@
             </div>
 
             <div class="mt-4 d-flex justify-content-center gap-2">
-              <RouterLink
+              <AppButton
                 v-if="!isEditing"
-                :to="`/users/${user.id}/edit`"
-                class="btn btn-primary"
-              >
-                Редагувати профіль
-              </RouterLink>
+                label="Редагувати профіль"
+                icon="pi pi-pencil"
+                @click="router.push(`/users/${user.id}/edit`)"
+              />
             </div>
           </div>
         </div>
       </div>
 
       <div class="col-lg-7">
-        <!-- Nested RouterView for /users/:id/edit -->
         <RouterView :user="user" @saved="handleUserSaved" />
 
         <div v-if="!isEditing" class="card p-4 shadow-sm">
           <div class="card-body">
             <h5 class="fw-bold mb-3">Інформація облікового запису</h5>
             <p class="text-muted">
-              Дані отримано через метод <code>ServiceProvider.users.getById({{ user.id }})</code>.
+              Дані завантажено через Pinia store <code>useUsersStore</code>.
               Ви можете змінити персональні дані користувача за допомогою форми редагування.
             </p>
             <div class="alert alert-light border small text-muted">
@@ -95,31 +97,28 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
-import { useRoute, RouterLink, RouterView } from 'vue-router'
-import type { User, UserService } from '@/entities/user'
-import { serviceProvider } from '@/shared/api'
+import { useRoute, useRouter, RouterView } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useUsersStore, type User } from '@/entities/user'
+import { AppButton } from '@/shared/ui'
 
 const props = defineProps<{
   id: number
 }>()
 
 const route = useRoute()
-const user = ref<User | null>(null)
-const isLoading = ref<boolean>(false)
-const errorMessage = ref<string | null>(null)
+const router = useRouter()
+const usersStore = useUsersStore()
+const { isLoading, error } = storeToRefs(usersStore)
 
+const user = ref<User | null>(null)
 const isEditing = computed(() => route.name === 'user-edit')
 
 async function loadUser() {
-  isLoading.value = true
-  errorMessage.value = null
   try {
-    user.value = await serviceProvider.get<UserService>('users').getById(props.id)
-  } catch (err: unknown) {
-    errorMessage.value =
-      err instanceof Error ? err.message : `Не вдалося завантажити користувача #${props.id}`
-  } finally {
-    isLoading.value = false
+    user.value = await usersStore.getUserById(props.id)
+  } catch {
+    // Помилка вже збережена в usersStore.error
   }
 }
 

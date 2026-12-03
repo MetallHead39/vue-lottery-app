@@ -3,7 +3,7 @@
     <div class="card-body">
       <div class="text-center mb-4">
         <div class="login-logo mb-2">🎰</div>
-        <h3 class="fw-bold text-dark">Авторизація</h3>
+        <h3 class="fw-bold">Авторизація</h3>
         <p class="text-muted small">Введіть ваші облікові дані для входу</p>
       </div>
 
@@ -13,64 +13,49 @@
 
       <form @submit="onSubmit">
         <div class="mb-3">
-          <label for="username" class="form-label fw-bold small">Ім'я користувача (Username)</label>
-          <input
+          <AppInput
             id="username"
             v-model="username"
             v-bind="usernameAttrs"
-            type="text"
-            class="form-control"
-            :class="{ 'is-invalid': errors.username }"
+            label="Ім'я користувача (Username)"
             placeholder="Введіть username"
             autocomplete="username"
+            :error-message="errors.username"
+            required
           />
-          <div v-if="errors.username" class="invalid-feedback">
-            {{ errors.username }}
-          </div>
         </div>
 
         <div class="mb-3">
-          <label for="password" class="form-label fw-bold small">Пароль</label>
-          <input
+          <AppInput
             id="password"
             v-model="password"
             v-bind="passwordAttrs"
             type="password"
-            class="form-control"
-            :class="{ 'is-invalid': errors.password }"
+            label="Пароль"
             placeholder="Введіть пароль"
             autocomplete="current-password"
+            :error-message="errors.password"
+            required
           />
-          <div v-if="errors.password" class="invalid-feedback">
-            {{ errors.password }}
-          </div>
         </div>
 
-        <button
+        <AppButton
           type="submit"
-          class="btn btn-primary w-100 py-2 fw-semibold"
-          :disabled="isSubmitting"
-        >
-          <span
-            v-if="isSubmitting"
-            class="spinner-border spinner-border-sm me-1"
-            role="status"
-            aria-hidden="true"
-          ></span>
-          {{ isSubmitting ? 'Вхід...' : 'Увійти' }}
-        </button>
+          :label="isSubmitting ? 'Вхід...' : 'Увійти'"
+          :loading="isSubmitting"
+          fluid
+        />
       </form>
 
-      <div class="demo-credentials mt-4 p-3 bg-light rounded border">
+      <div class="demo-credentials mt-4 p-3 rounded border">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="small fw-bold text-dark">Тестовий акаунт DummyJSON:</span>
-          <button
-            type="button"
-            class="btn btn-sm btn-link p-0 text-decoration-none"
+          <span class="small fw-bold">Тестовий акаунт DummyJSON:</span>
+          <AppButton
+            label="Підставити"
+            variant="link"
+            size="small"
             @click="fillDemoCredentials"
-          >
-            Підставити
-          </button>
+          />
         </div>
         <div class="small text-muted font-monospace">
           <div><strong>Username:</strong> emilys</div>
@@ -93,10 +78,13 @@ import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
+import { useToast } from 'primevue/usetoast'
 import { useSessionStore } from '@/entities/session'
+import { AppButton, AppInput } from '@/shared/ui'
 
 const router = useRouter()
 const route = useRoute()
+const toast = useToast()
 const sessionStore = useSessionStore()
 
 const authError = ref<string | null>(null)
@@ -135,11 +123,25 @@ const onSubmit = handleSubmit(async (values) => {
       password: values.password,
     })
 
+    toast.add({
+      severity: 'success',
+      summary: 'Успішний вхід',
+      detail: `Ласкаво просимо, ${values.username}!`,
+      life: 3000,
+    })
+
     const redirect = (route.query.redirect as string) || '/users'
     router.push(redirect)
   } catch (err: unknown) {
-    authError.value =
+    const message =
       err instanceof Error ? err.message : 'Невірні дані користувача або помилка сервера'
+    authError.value = message
+    toast.add({
+      severity: 'error',
+      summary: 'Помилка авторизації',
+      detail: message,
+      life: 4000,
+    })
   }
 })
 </script>
@@ -147,7 +149,6 @@ const onSubmit = handleSubmit(async (values) => {
 <style scoped lang="scss">
 .login-card {
   border-radius: 8px;
-  background-color: #ffffff;
 }
 
 .login-logo {
