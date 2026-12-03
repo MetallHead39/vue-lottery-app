@@ -7,7 +7,7 @@ import type {
   PaginationParams,
   PaginatedResult,
 } from './interfaces'
-import type { User, CreateUserDto, UpdateUserDto, UsersResponse } from '@/types/user'
+import type { User, CreateUserDto, UpdateUserDto, UsersResponse } from '@/entities/user'
 
 export class UserService
   implements
