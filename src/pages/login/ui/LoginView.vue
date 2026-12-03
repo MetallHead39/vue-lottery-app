@@ -93,11 +93,11 @@ import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { useAuthStore } from '@/entities/session'
+import { useSessionStore } from '@/entities/session'
 
 const router = useRouter()
 const route = useRoute()
-const authStore = useAuthStore()
+const sessionStore = useSessionStore()
 
 const authError = ref<string | null>(null)
 
@@ -130,7 +130,7 @@ function fillDemoCredentials() {
 const onSubmit = handleSubmit(async (values) => {
   authError.value = null
   try {
-    await authStore.login({
+    await sessionStore.login({
       username: values.username,
       password: values.password,
     })

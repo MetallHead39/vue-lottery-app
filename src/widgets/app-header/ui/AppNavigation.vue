@@ -7,7 +7,7 @@
       About author
     </RouterLink>
     <RouterLink
-      v-if="authStore.isAuthenticated"
+      v-if="sessionStore.isAuthenticated"
       to="/users"
       class="nav-link px-3 py-2"
       active-class="router-link-active"
@@ -16,9 +16,9 @@
     </RouterLink>
 
     <div class="nav-auth-actions ms-3 ps-3 border-start d-flex align-items-center gap-2">
-      <template v-if="authStore.isAuthenticated">
+      <template v-if="sessionStore.isAuthenticated">
         <span class="text-muted small me-1 d-none d-md-inline fw-semibold">
-          @{{ authStore.user?.username || 'user' }}
+          @{{ sessionStore.user?.username || 'user' }}
         </span>
         <button
           type="button"
@@ -39,13 +39,13 @@
 
 <script setup lang="ts">
 import { RouterLink, useRouter } from 'vue-router'
-import { useAuthStore } from '@/entities/session'
+import { useSessionStore } from '@/entities/session'
 
 const router = useRouter()
-const authStore = useAuthStore()
+const sessionStore = useSessionStore()
 
 function handleLogout() {
-  authStore.logout()
+  sessionStore.logout()
   router.push('/login')
 }
 </script>

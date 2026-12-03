@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '@/entities/session'
+import { useSessionStore } from '@/entities/session'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -82,16 +82,16 @@ export const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  const authStore = useAuthStore()
+  const sessionStore = useSessionStore()
 
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+  if (to.meta.requiresAuth && !sessionStore.isAuthenticated) {
     return {
       name: 'login',
       query: { redirect: to.fullPath },
     }
   }
 
-  if (to.name === 'login' && authStore.isAuthenticated) {
+  if (to.name === 'login' && sessionStore.isAuthenticated) {
     return { name: 'users' }
   }
 })
