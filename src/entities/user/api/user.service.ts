@@ -1,13 +1,13 @@
-import { httpClient } from '@/api/http-client'
-import type {
-  Readable,
-  Creatable,
-  Editable,
-  Deletable,
-  PaginationParams,
-  PaginatedResult,
-} from './interfaces'
-import type { User, CreateUserDto, UpdateUserDto, UsersResponse } from '@/entities/user'
+import {
+  httpClient,
+  type Readable,
+  type Creatable,
+  type Editable,
+  type Deletable,
+  type PaginationParams,
+  type PaginatedResult,
+} from '@/shared/api'
+import type { User, CreateUserDto, UpdateUserDto, UsersResponse } from '../model/types'
 
 export class UserService
   implements

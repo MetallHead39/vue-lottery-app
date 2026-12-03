@@ -96,8 +96,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, RouterLink, RouterView } from 'vue-router'
-import type { User } from '@/entities/user'
-import { ServiceProvider } from '@/services/service-provider'
+import type { User, UserService } from '@/entities/user'
+import { serviceProvider } from '@/shared/api'
 
 const props = defineProps<{
   id: number
@@ -114,7 +114,7 @@ async function loadUser() {
   isLoading.value = true
   errorMessage.value = null
   try {
-    user.value = await ServiceProvider.users.getById(props.id)
+    user.value = await serviceProvider.get<UserService>('users').getById(props.id)
   } catch (err: unknown) {
     errorMessage.value =
       err instanceof Error ? err.message : `Не вдалося завантажити користувача #${props.id}`

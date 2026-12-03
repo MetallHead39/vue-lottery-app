@@ -1,5 +1,5 @@
-import { httpClient } from '@/api/http-client'
-import type { LoginCredentials, AuthResponse, RefreshResponse, SessionUser } from '@/entities/session'
+import { httpClient } from '@/shared/api'
+import type { LoginCredentials, AuthResponse, RefreshResponse, SessionUser } from '../model/types'
 
 export class AuthService {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {

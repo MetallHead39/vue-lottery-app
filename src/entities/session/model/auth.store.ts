@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { LoginCredentials, SessionUser } from './types'
-import { ServiceProvider } from '@/services/service-provider'
+import type { AuthService } from '../api/auth.service'
+import { serviceProvider } from '@/shared/api'
 
 export const useAuthStore = defineStore('auth', () => {
+  const getAuthService = () => serviceProvider.get<AuthService>('auth')
   const accessToken = ref<string | null>(localStorage.getItem('accessToken'))
   const refreshToken = ref<string | null>(localStorage.getItem('refreshToken'))
   const user = ref<SessionUser | null>(
@@ -41,7 +43,7 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response = await ServiceProvider.auth.login(credentials)
+      const response = await getAuthService().login(credentials)
       setTokens(response.accessToken, response.refreshToken)
 
       const authUser: SessionUser = {
@@ -76,7 +78,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function fetchCurrentUser(): Promise<SessionUser | null> {
     if (!accessToken.value) return null
     try {
-      const currentUser = await ServiceProvider.auth.getMe()
+      const currentUser = await getAuthService().getMe()
       setUser(currentUser)
       return currentUser
     } catch {
@@ -90,7 +92,7 @@ export const useAuthStore = defineStore('auth', () => {
       return false
     }
     try {
-      const data = await ServiceProvider.auth.refresh(refreshToken.value)
+      const data = await getAuthService().refresh(refreshToken.value)
       setTokens(data.accessToken, data.refreshToken)
       return true
     } catch {

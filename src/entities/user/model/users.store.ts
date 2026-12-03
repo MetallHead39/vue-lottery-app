@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { User, CreateUserDto, UpdateUserDto } from './types'
-import { ServiceProvider } from '@/services/service-provider'
+import type { UserService } from '../api/user.service'
+import { serviceProvider } from '@/shared/api'
 
 export const useUsersStore = defineStore('users', () => {
+  const getUserService = () => serviceProvider.get<UserService>('users')
   const users = ref<User[]>([])
   const total = ref<number>(0)
   const skip = ref<number>(0)
@@ -27,8 +29,8 @@ export const useUsersStore = defineStore('users', () => {
 
     try {
       const result = q
-        ? await ServiceProvider.users.search(q, { limit: take, skip: offset })
-        : await ServiceProvider.users.getAll({ limit: take, skip: offset })
+        ? await getUserService().search(q, { limit: take, skip: offset })
+        : await getUserService().getAll({ limit: take, skip: offset })
 
       users.value = result.items
       total.value = result.total
@@ -46,14 +48,14 @@ export const useUsersStore = defineStore('users', () => {
     if (existing) {
       return existing
     }
-    return ServiceProvider.users.getById(id)
+    return getUserService().getById(id)
   }
 
   async function createUser(userData: CreateUserDto): Promise<User> {
     isLoading.value = true
     error.value = null
     try {
-      const created = await ServiceProvider.users.create(userData)
+      const created = await getUserService().create(userData)
       // DummyJSON returns an id (e.g. 209). Ensure id is unique and positive.
       const newId = created.id || Date.now()
       const newUser: User = { ...userData, ...created, id: newId }
@@ -73,7 +75,7 @@ export const useUsersStore = defineStore('users', () => {
     isLoading.value = true
     error.value = null
     try {
-      const updated = await ServiceProvider.users.update(id, userData)
+      const updated = await getUserService().update(id, userData)
       // Update local state since DummyJSON does not persist mutations
       const index = users.value.findIndex((u) => u.id === id)
       if (index !== -1) {
@@ -92,7 +94,7 @@ export const useUsersStore = defineStore('users', () => {
     isLoading.value = true
     error.value = null
     try {
-      await ServiceProvider.users.delete(id)
+      await getUserService().delete(id)
       // Remove from local state
       users.value = users.value.filter((u) => u.id !== id)
       if (total.value > 0) {
